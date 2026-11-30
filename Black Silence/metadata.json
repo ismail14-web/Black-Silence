@@ -1,0 +1,6 @@
+{
+  "name": "Black Silence Co.",
+  "description": "Signature cold drinks and espresso bar featuring interactive flavor chapters, seven iced signatures, and pickup or delivery ordering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
