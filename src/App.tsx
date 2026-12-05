@@ -19,6 +19,7 @@ import {
   INITIAL_ORDERS,
   OrderRecord,
   OrderStatus,
+  repairDrinkImageUrl,
 } from './data/drinks';
 
 type RouteView = 'home' | 'products' | 'track' | 'dashboard';
@@ -94,13 +95,25 @@ function slugify(value: string): string {
 export default function App() {
   const [showLoader, setShowLoader] = useState(true);
   const [categories, setCategories] = useState<Category[]>(() =>
-    loadJson(STORAGE_KEYS.categories, INITIAL_CATEGORIES)
+    loadJson(STORAGE_KEYS.categories, INITIAL_CATEGORIES).map((c) => ({
+      ...c,
+      coverImage: repairDrinkImageUrl(c.coverImage, c.id),
+    }))
   );
   const [drinks, setDrinks] = useState<Drink[]>(() =>
-    loadJson(STORAGE_KEYS.drinks, INITIAL_DRINKS)
+    loadJson(STORAGE_KEYS.drinks, INITIAL_DRINKS).map((d) => ({
+      ...d,
+      image: repairDrinkImageUrl(d.image, d.id),
+    }))
   );
   const [orders, setOrders] = useState<OrderRecord[]>(() =>
-    loadJson(STORAGE_KEYS.orders, INITIAL_ORDERS)
+    loadJson(STORAGE_KEYS.orders, INITIAL_ORDERS).map((o) => ({
+      ...o,
+      items: o.items.map((item) => ({
+        ...item,
+        image: repairDrinkImageUrl(item.image, item.drinkId),
+      })),
+    }))
   );
   const [cart, setCart] = useState<CartItem[]>(() =>
     loadJson(STORAGE_KEYS.cart, INITIAL_CART)
