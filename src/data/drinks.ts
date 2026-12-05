@@ -87,18 +87,44 @@ const IMG_FRAPPE = '/assets/aistudio/frappe__f748a200.webp';
 const IMG_DARK_SILENCE = '/assets/aistudio/signatures_2cdbe746.webp';
 const IMG_MOJITO = '/assets/aistudio/mojito__af32f1ad.webp';
 
-const IMG_PISTACHIO =
-  'https://lh3.googleusercontent.com/aida/ALJJyrBPWqXF8cIF3FDlMGJKgdAzbVzrbBps7nZCcSlvOKi64OCnwS2COpcHnOKfegGWACV6W0M06f5E9dAHB-jGPLDWZuaivDOZerDwFjZSoxM_HLwsUI5MwH0jMQlgugrRdmloeUyPQewCX0HV7Fyk3X7fkXbbM1wSIc6qjrOv-_0sgDy3vX8Yzs5PDKIFYaL7cPUYHgONpj27_MBzSRejMWf23eeT8mZs18wBbrkHDu4ovWvnhrlbT9CoOAA';
-const IMG_RUBY =
-  'https://lh3.googleusercontent.com/aida/ALJJyrBsoLrKUARJbnsVR3JwAXtDaIFZPYr9dhzdqeCy-Ak-CpYmVrCJHmW81vZ-wNTeyjtx5jXl1t6-bK6gpL3Lr7cJU3nI8HVdHLZ9tQrC_SgJjBVpcYhC00L4Y7FoLUP31wNjPblK4kJQhR2xbVpHRdMKGlTvxUA9z63b_XmGNumU9tJIqXqrnr8azcOVDObBSmdoG1ruH7yFG9rSfbHimd0Bm5H4QepO5TM5xOq0QJaJinm4Zg';
-const IMG_GOLDEN =
-  'https://lh3.googleusercontent.com/aida/ALJJyrCk3SAzSTpg8VWDCpAXjqvr-qPfdUUetWZGU9Fhc1gsRTwRhSv60WanWZNtSqEqTqPVymd9lEb1GdbAyWQqQAB7uOVN3YylVM3Sa4t8Nh590zhxXQDdYrZfLJfoxqBqSRW1G_xNfLcNMrHLMLqmTf_S0whw7H2LJFubdT8UDvsH2wV1aXOInYwjpMeO8CIddoeYi7QPR1YYwwh4OVuWJlV6FONKczKjiGhKL4KqPfD1zeOlWT7z';
-const IMG_BLACK_FOREST =
-  'https://lh3.googleusercontent.com/aida/ALJJyrCf-hygiMsDjXG4muBxwuUG2N-y59zhIi5yf3tk3LChvKNwm2BShoDV4tUcz7a9vHMq1BDYImBhFRuYNd2eEWmhbkH3LuW66_35lFtxSQz8dPFYGJy7qB88fAV7vi7tLKE90UeLVXMLcYmeJWGuFLTYu8aTsZfb5Yq_ubqmNYQY_l1XUnd4phcBeq1NO_wzc9DDZFypgdQCJ3emFmqZ301lBXL-zGp3hQkw_mi9fomjpe35qOBu';
-const IMG_CINEMA =
-  'https://lh3.googleusercontent.com/aida/ALJJyrBZDp6Tk90qN-HU85SLknAvDZVw20Udfsvxv9EZZ6_Ge-KEDN20R3Kqse7xXc7BiBWlZ6o2t7PZPN5uXiQE2S0CPVZIF6dBnaPg3C8HyIj_XZ3BcJYoKo1k_3Ac-dewGpPAl_pMG2JxFJLtycZ8Zm3m1AqJsBA1bTcxrpHuBjJbm9baQWe0woGWvJBpqUxQxpXfJ8AN7pWriGPXJjeh3x4Ap36B5RwikzpBQP6P4VgeoryGN_rO';
-const IMG_SPANISH =
-  'https://lh3.googleusercontent.com/aida/ALJJyrC6dwEch-Oh_9LcjS7diXcSQ1b3icOGHmMO25ZiL1ADpiGeWSQr6jjwrQCLacRCEbprNHBoRk8DnEmBcj78yRp36UQRlaJTkjI2PZtZoe98VnV-4pjDv9TOPDLkhfGvF61LzR8w9Oxi93ySMh3EPr4qTr3ZIrG12lQY7BzFfMfTCXE-8zrzIE-DoUEoE3cBBxSTSqxmMrMI4jJg5Hla3W8bDsk0e8-QW4cgXxOXqkwT4sjm1qYkHcDn3Rog';
+const IMG_PISTACHIO = '/assets/drinks/medina-pistachio.webp';
+const IMG_RUBY = '/assets/drinks/ruby-latte.webp';
+const IMG_GOLDEN = '/assets/drinks/golden-latte.webp';
+const IMG_BLACK_FOREST = '/assets/drinks/black-forest.webp';
+const IMG_CINEMA = '/assets/drinks/cinema-latte.webp';
+const IMG_SPANISH = '/assets/drinks/spanish-latte.webp';
+
+const LEGACY_AIDA_FALLBACK_BY_ID: Record<string, string> = {
+  'the-chocolatier': IMG_BLACK_FOREST,
+  'ice-coffee': IMG_SPANISH,
+  'the-classics': IMG_GOLDEN,
+  'strawberry-matcha': IMG_RUBY,
+  'pistachio-matcha': IMG_PISTACHIO,
+  'black-forest': IMG_BLACK_FOREST,
+  'white-velvet-mocha': IMG_SPANISH,
+  'cinema-frappe': IMG_CINEMA,
+  'pistachio-frappe': IMG_PISTACHIO,
+  'ruby-berry-mojito': IMG_RUBY,
+  'passion-citrus-mojito': IMG_GOLDEN,
+  'medina-pistachio': IMG_PISTACHIO,
+  'ruby-latte': IMG_RUBY,
+  'golden-latte': IMG_GOLDEN,
+  'spanish-iced-latte': IMG_SPANISH,
+  'cinema-latte': IMG_CINEMA,
+  'iced-caramel-macchiato': IMG_GOLDEN,
+  'classic-flat-white': IMG_SPANISH,
+  'classic-golden-latte': IMG_GOLDEN,
+};
+
+export function repairDrinkImageUrl(url: string, entityId?: string): string {
+  if (!url || url.includes('lh3.googleusercontent.com/aida/')) {
+    if (entityId && LEGACY_AIDA_FALLBACK_BY_ID[entityId]) {
+      return LEGACY_AIDA_FALLBACK_BY_ID[entityId];
+    }
+    return IMG_DARK_SILENCE;
+  }
+  return url;
+}
 
 export const PRESET_DRINK_IMAGES = [
   { label: 'Matcha Cup', url: IMG_MATCHA },
