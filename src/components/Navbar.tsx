@@ -39,8 +39,10 @@ export function Navbar({
 
   useEffect(() => {
     lastScrollYRef.current = window.scrollY;
+    let rafId = 0;
 
-    const handleScroll = () => {
+    const update = () => {
+      rafId = 0;
       const currentY = window.scrollY;
       const lastY = lastScrollYRef.current;
       const delta = currentY - lastY;
@@ -58,9 +60,17 @@ export function Navbar({
       lastScrollYRef.current = currentY;
     };
 
-    handleScroll();
+    const handleScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(update);
+    };
+
+    update();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, [mobileMenuOpen]);
 
   const useDarkHeroStyle = variant === 'hero' && !pastHero;
