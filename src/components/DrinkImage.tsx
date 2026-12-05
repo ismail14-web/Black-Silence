@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Coffee } from 'lucide-react';
 
 interface DrinkImageProps {
@@ -10,6 +10,10 @@ interface DrinkImageProps {
 
 export function DrinkImage({ src, alt, className = '', fallbackLabel }: DrinkImageProps) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   if (failed || !src) {
     return (
