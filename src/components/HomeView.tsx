@@ -165,6 +165,7 @@ export function HomeView({
 
   useLayoutEffect(() => {
     let rafId = 0;
+    let settleTimer = 0;
 
     // Cache static layout geometry; updated only on resize so scroll frames avoid thrashing
     let cachedTrackHeight = 0;
@@ -172,6 +173,10 @@ export function HomeView({
     let cachedStickyDistance = 1;
     let cachedVw = window.innerWidth;
     let cachedVh = window.innerHeight;
+    let isTouching = false;
+    let touchStartY = 0;
+    let touchStartStep = 0;
+    let touchStartScrolled = 0;
 
     const updateMetrics = () => {
       const track = heroTrackRef.current;
@@ -184,6 +189,20 @@ export function HomeView({
       isTouchModeRef.current = window.matchMedia('(pointer: coarse)').matches;
     };
 
+    const smoothSnapToStep = (step: number) => {
+      const track = heroTrackRef.current;
+      if (!track) return;
+      const trackPageTop = track.getBoundingClientRect().top + window.scrollY;
+      const targetScrollY = trackPageTop + (step / 3) * cachedStickyDistance;
+      activeStepRef.current = step;
+      window.requestAnimationFrame(() => {
+        window.scrollTo({
+          top: targetScrollY,
+          behavior: reducedMotion ? 'auto' : 'smooth',
+        });
+      });
+    };
+
     const applyFrame = () => {
       rafId = 0;
       const track = heroTrackRef.current;
@@ -194,7 +213,7 @@ export function HomeView({
       const rawProgress = clamp(scrolledIntoTrack / cachedStickyDistance, 0, 1);
       const targetIdx = rawProgress * 3;
 
-      if (!isTweeningRef.current) {
+      if (!isTweeningRef.current && !isTouching) {
         activeStepRef.current = Math.round(targetIdx);
       }
 
@@ -386,14 +405,35 @@ export function HomeView({
       }
     };
 
+    const scheduleSettleSnap = () => {
+      if (settleTimer) window.clearTimeout(settleTimer);
+      if (reducedMotion || isTouching || isTweeningRef.current) return;
+
+      settleTimer = window.setTimeout(() => {
+        if (isTouching || isTweeningRef.current) return;
+        const track = heroTrackRef.current;
+        if (!track) return;
+        const scrolledIntoTrack = -track.getBoundingClientRect().top;
+        if (scrolledIntoTrack <= 8 || scrolledIntoTrack >= cachedStickyDistance - 8) return;
+
+        const targetIdx = clamp(scrolledIntoTrack / cachedStickyDistance, 0, 1) * 3;
+        const nearestStep = Math.round(targetIdx);
+        if (Math.abs(targetIdx - nearestStep) > 0.025) {
+          smoothSnapToStep(nearestStep);
+        }
+      }, 140);
+    };
+
     const scheduleUpdate = () => {
-      if (rafId) return;
-      rafId = window.requestAnimationFrame(applyFrame);
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(applyFrame);
+      }
+      scheduleSettleSnap();
     };
 
     const handleResize = () => {
       updateMetrics();
-      scheduleUpdate();
+      if (!rafId) rafId = window.requestAnimationFrame(applyFrame);
     };
 
     const handleWheel = (e: WheelEvent) => {
@@ -433,9 +473,46 @@ export function HomeView({
       tweenToHeroStep(nextStep);
     };
 
-    const handleTouchStart = () => {
+    const handleTouchStart = (e: TouchEvent) => {
       isTouchModeRef.current = true;
+      isTouching = true;
+      if (settleTimer) window.clearTimeout(settleTimer);
       cancelScrollTween();
+
+      if (e.touches.length === 1) {
+        touchStartY = e.touches[0].clientY;
+        const track = heroTrackRef.current;
+        touchStartScrolled = track ? -track.getBoundingClientRect().top : 0;
+        const progressIdx = clamp(touchStartScrolled / cachedStickyDistance, 0, 1) * 3;
+        touchStartStep = Math.round(progressIdx);
+      }
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      isTouching = false;
+      if (reducedMotion || e.changedTouches.length !== 1) return;
+      const track = heroTrackRef.current;
+      if (!track) return;
+
+      const scrolledNow = -track.getBoundingClientRect().top;
+
+      // Only chapter-snap if touch began inside the sticky hero region and hasn't exited past Mojito
+      if (touchStartScrolled < -12 || touchStartScrolled > cachedStickyDistance + 12) return;
+      if (scrolledNow > cachedStickyDistance + 12) return;
+
+      const deltaY = touchStartY - e.changedTouches[0].clientY;
+      if (Math.abs(deltaY) < 12) {
+        scheduleSettleSnap();
+        return;
+      }
+
+      const dir = deltaY > 0 ? 1 : -1;
+      // Let downward swipe on the final Mojito slide continue smoothly into the Menu section
+      if (touchStartStep === 3 && dir === 1) return;
+      if (touchStartStep === 0 && dir === -1 && scrolledNow <= 4) return;
+
+      const nextStep = clamp(touchStartStep + dir, 0, 3);
+      smoothSnapToStep(nextStep);
     };
 
     updateMetrics();
@@ -445,14 +522,17 @@ export function HomeView({
     window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('wheel', handleWheel, { passive: false });
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true });
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      if (settleTimer) window.clearTimeout(settleTimer);
       cancelScrollTween();
       window.removeEventListener('scroll', scheduleUpdate);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('wheel', handleWheel);
       window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchend', handleTouchEnd);
     };
   }, [reducedMotion]);
 
