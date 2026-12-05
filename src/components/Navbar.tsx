@@ -47,7 +47,16 @@ export function Navbar({
       const lastY = lastScrollYRef.current;
       const delta = currentY - lastY;
 
-      setPastHero(currentY > window.innerHeight * 0.78);
+      if (variant === 'hero') {
+        const heroEl = document.getElementById('hero-stage');
+        if (heroEl) {
+          setPastHero(heroEl.getBoundingClientRect().bottom <= 74);
+        } else {
+          setPastHero(false);
+        }
+      } else {
+        setPastHero(true);
+      }
 
       if (currentY < 48) {
         setIsVisible(true);
@@ -67,11 +76,13 @@ export function Navbar({
 
     update();
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
     };
-  }, [mobileMenuOpen]);
+  }, [mobileMenuOpen, variant]);
 
   const useDarkHeroStyle = variant === 'hero' && !pastHero;
 
@@ -89,7 +100,7 @@ export function Navbar({
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ease-out ${
+      className={`fixed top-0 inset-x-0 z-40 transition-[transform,background-color,color,border-color] duration-300 ease-out ${
         isVisible ? 'translate-y-0' : '-translate-y-full'
       } ${
         useDarkHeroStyle
