@@ -1,0 +1,441 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order &amp; Checkout — Black Silence Co.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="be717389e908046d===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'hero-pistachio': '#2D776A',
+        'on-hero-pistachio': '#FFFFFF',
+        'halo-pistachio': '#C9E0DA',
+        'hero-ruby': '#8C5F6A',
+        'on-hero-ruby': '#FFFFFF',
+        'halo-ruby': '#E4D0D5',
+        'hero-golden': '#EFE3A4',
+        'on-hero-golden': '#2B160E',
+        'halo-golden': '#F5ECC2',
+        'halo-cocoa': '#DFD4CC',
+        'halo-berry': '#E8CFD3',
+        'halo-caramel': '#EFE0C9',
+        'halo-vanilla': '#EDE8DC',
+        'accent-sage': '#2D776A',
+        'success': '#2E6F40',
+        'error': '#BA1A1A',
+        'light-primary': '#2B160E',
+        'light-on-primary': '#FFFFFF',
+        'light-secondary': '#5B4136',
+        'light-on-secondary': '#FFFFFF',
+        'light-tertiary': '#2D776A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-surface': '#FAF7F2',
+        'light-surface-container-low': '#F3EDE4',
+        'light-surface-container': '#EAE2D6',
+        'light-surface-container-high': '#E0D6C8',
+        'light-on-surface': '#2B160E',
+        'light-on-surface-variant': '#5B4136',
+        'light-outline': '#8F7064',
+        'light-outline-variant': '#D6C2BC',
+        'dark-primary': '#F5ECC2',
+        'dark-on-primary': '#2B160E',
+        'dark-secondary': '#D6C2BC',
+        'dark-on-secondary': '#2B160E',
+        'dark-surface': '#2B160E',
+        'dark-surface-container': '#382219',
+        'dark-on-surface': '#FAF7F2',
+        'dark-on-surface-variant': '#D6C2BC',
+        'dark-outline': '#AB8A7D',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        'section': '96px',
+        'page-margin': '48px',
+        'mobile-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Spline Sans Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-hero': ['160px', { lineHeight: '152px', letterSpacing: '-4px', fontWeight: '700' }],
+        'display-hero-mobile': ['32px', { lineHeight: '34px', letterSpacing: '-1px', fontWeight: '700' }],
+        'display-lg': ['64px', { lineHeight: '68px', letterSpacing: '-1.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-xl': ['44px', { lineHeight: '48px', letterSpacing: '-1px', fontWeight: '700' }],
+        'headline-xl-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.75px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '180ms',
+        'chapter-shift': '420ms',
+        'product-hover': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'chapter-shift': '0ms',
+        'product-hover': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'chapter-shift': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'product-hover': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <!-- Contextual Task Header -->
+  <header class="w-full border-b border-light-outline-variant bg-light-surface">
+    <div class="max-w-[1280px] mx-auto px-page-margin py-lg flex items-center justify-between gap-lg">
+      <a href="../desktop-home/BlackSilenceDesktop.html" class="inline-flex items-center gap-sm font-headline text-label-lg uppercase tracking-wider text-light-on-surface hover:opacity-75 transition-opacity" data-design-text-token="label-lg">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        <span>Back to menu</span>
+      </a>
+      <span class="font-headline text-title-lg lowercase" data-design-text-token="title-lg">black silence co. · order</span>
+      <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">No account needed</span>
+    </div>
+  </header>
+
+  <!-- Main Ordering & Checkout Workspace -->
+  <main class="flex-1 w-full max-w-[1280px] mx-auto px-page-margin py-2xl grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start">
+
+    <!-- Left Column: Product Selection (All 7 Signatures) -->
+    <section class="lg:col-span-7 flex flex-col gap-xl" aria-labelledby="select-heading">
+      <div>
+        <p class="font-label text-label-md uppercase tracking-widest text-light-on-surface-variant mb-xs" data-design-text-token="label-md">step 01 · build your order</p>
+        <h1 id="select-heading" class="font-headline text-headline-xl text-light-on-surface lowercase" data-design-text-token="headline-xl">choose your flavors</h1>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-lg" id="product-selector-grid">
+        <!-- 1. Medina Pistachio -->
+        <article class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-md flex items-center gap-md">
+          <div class="w-20 h-24 rounded bg-halo-pistachio/60 flex items-center justify-center shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBPWqXF8cIF3FDlMGJKgdAzbVzrbBps7nZCcSlvOKi64OCnwS2COpcHnOKfegGWACV6W0M06f5E9dAHB-jGPLDWZuaivDOZerDwFjZSoxM_HLwsUI5MwH0jMQlgugrRdmloeUyPQewCX0HV7Fyk3X7fkXbbM1wSIc6qjrOv-_0sgDy3vX8Yzs5PDKIFYaL7cPUYHgONpj27_MBzSRejMWf23eeT8mZs18wBbrkHDu4ovWvnhrlbT9CoOAA" alt="Medina Pistachio" class="h-20 w-auto object-contain" data-stitch-original-src="135709359dd520e4===../../images/medina-pistachio.png">
+          </div>
+          <div class="flex-1 flex flex-col gap-xs">
+            <h2 class="font-headline text-title-lg lowercase" data-design-text-token="title-lg">medina pistachio</h2>
+            <span class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">28dh · 16oz</span>
+            <button type="button" data-name="Medina Pistachio" data-price="28" class="add-drink-btn self-start mt-xs px-md py-xs rounded-full bg-light-primary text-light-on-primary font-headline text-label-lg uppercase tracking-wider hover:opacity-90">
+              <span data-design-text-token="label-lg">Add</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- 2. Ruby Latte -->
+        <article class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-md flex items-center gap-md">
+          <div class="w-20 h-24 rounded bg-halo-ruby/60 flex items-center justify-center shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBsoLrKUARJbnsVR3JwAXtDaIFZPYr9dhzdqeCy-Ak-CpYmVrCJHmW81vZ-wNTeyjtx5jXl1t6-bK6gpL3Lr7cJU3nI8HVdHLZ9tQrC_SgJjBVpcYhC00L4Y7FoLUP31wNjPblK4kJQhR2xbVpHRdMKGlTvxUA9z63b_XmGNumU9tJIqXqrnr8azcOVDObBSmdoG1ruH7yFG9rSfbHimd0Bm5H4QepO5TM5xOq0QJaJinm4Zg" alt="Ruby Latte" class="h-20 w-auto object-contain" data-stitch-original-src="42f9762e3283eee6===../../images/ruby-latte.png">
+          </div>
+          <div class="flex-1 flex flex-col gap-xs">
+            <h2 class="font-headline text-title-lg lowercase" data-design-text-token="title-lg">ruby latte</h2>
+            <span class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">28dh · 16oz</span>
+            <button type="button" data-name="Ruby Latte" data-price="28" class="add-drink-btn self-start mt-xs px-md py-xs rounded-full bg-light-primary text-light-on-primary font-headline text-label-lg uppercase tracking-wider hover:opacity-90">
+              <span data-design-text-token="label-lg">Add</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- 3. Golden Latte -->
+        <article class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-md flex items-center gap-md">
+          <div class="w-20 h-24 rounded bg-halo-golden/80 flex items-center justify-center shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCk3SAzSTpg8VWDCpAXjqvr-qPfdUUetWZGU9Fhc1gsRTwRhSv60WanWZNtSqEqTqPVymd9lEb1GdbAyWQqQAB7uOVN3YylVM3Sa4t8Nh590zhxXQDdYrZfLJfoxqBqSRW1G_xNfLcNMrHLMLqmTf_S0whw7H2LJFubdT8UDvsH2wV1aXOInYwjpMeO8CIddoeYi7QPR1YYwwh4OVuWJlV6FONKczKjiGhKL4KqPfD1zeOlWT7z" alt="Golden Latte" class="h-20 w-auto object-contain" data-stitch-original-src="b3ece87c041e1fba===../../images/golden-latte.png">
+          </div>
+          <div class="flex-1 flex flex-col gap-xs">
+            <h2 class="font-headline text-title-lg lowercase" data-design-text-token="title-lg">golden latte</h2>
+            <span class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">28dh · 16oz</span>
+            <button type="button" data-name="Golden Latte" data-price="28" class="add-drink-btn self-start mt-xs px-md py-xs rounded-full bg-light-primary text-light-on-primary font-headline text-label-lg uppercase tracking-wider hover:opacity-90">
+              <span data-design-text-token="label-lg">Add</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- 4. Dark Silence -->
+        <article class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-md flex items-center gap-md">
+          <div class="w-20 h-24 rounded bg-halo-cocoa/70 flex items-center justify-center shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBYdEPuULctiI4nbd6kLWooFjVcNJSzPLvP-VCcUI-68hShJ9n_iyPI6euTDSYCfCVCMJ_apDfJX8AsaseKoaLaz_IK9dE5L_OMT3DgRY2k16v5nkMdH3Q21uN3x4bM5jSIHVDjlXPAzxfGJBTwzEhpRcZ2TpCp7ejIRDdO8_5Wv29SoaJML1lD_6V27Wavc1zGEV0fVrKqsyIKeEcu4wuRwWwTGWRomLaBQuVSLKeHXs7LZdiP" alt="Dark Silence" class="h-20 w-auto object-contain" data-stitch-original-src="f17fba7665b797ce===../../images/dark-silence.png">
+          </div>
+          <div class="flex-1 flex flex-col gap-xs">
+            <h2 class="font-headline text-title-lg lowercase" data-design-text-token="title-lg">dark silence</h2>
+            <span class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">28dh · 16oz</span>
+            <button type="button" data-name="Dark Silence" data-price="28" class="add-drink-btn self-start mt-xs px-md py-xs rounded-full bg-light-primary text-light-on-primary font-headline text-label-lg uppercase tracking-wider hover:opacity-90">
+              <span data-design-text-token="label-lg">Add</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- 5. Black Forest -->
+        <article class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-md flex items-center gap-md">
+          <div class="w-20 h-24 rounded bg-halo-berry/70 flex items-center justify-center shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCf-hygiMsDjXG4muBxwuUG2N-y59zhIi5yf3tk3LChvKNwm2BShoDV4tUcz7a9vHMq1BDYImBhFRuYNd2eEWmhbkH3LuW66_35lFtxSQz8dPFYGJy7qB88fAV7vi7tLKE90UeLVXMLcYmeJWGuFLTYu8aTsZfb5Yq_ubqmNYQY_l1XUnd4phcBeq1NO_wzc9DDZFypgdQCJ3emFmqZ301lBXL-zGp3hQkw_mi9fomjpe35qOBu" alt="Black Forest" class="h-20 w-auto object-contain" data-stitch-original-src="2493ba5fae0c47a3===../../images/black-forest.png">
+          </div>
+          <div class="flex-1 flex flex-col gap-xs">
+            <h2 class="font-headline text-title-lg lowercase" data-design-text-token="title-lg">black forest</h2>
+            <span class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">28dh · 16oz</span>
+            <button type="button" data-name="Black Forest" data-price="28" class="add-drink-btn self-start mt-xs px-md py-xs rounded-full bg-light-primary text-light-on-primary font-headline text-label-lg uppercase tracking-wider hover:opacity-90">
+              <span data-design-text-token="label-lg">Add</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- 6. Cinema Latte -->
+        <article class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-md flex items-center gap-md">
+          <div class="w-20 h-24 rounded bg-halo-caramel/70 flex items-center justify-center shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBZDp6Tk90qN-HU85SLknAvDZVw20Udfsvxv9EZZ6_Ge-KEDN20R3Kqse7xXc7BiBWlZ6o2t7PZPN5uXiQE2S0CPVZIF6dBnaPg3C8HyIj_XZ3BcJYoKo1k_3Ac-dewGpPAl_pMG2JxFJLtycZ8Zm3m1AqJsBA1bTcxrpHuBjJbm9baQWe0woGWvJBpqUxQxpXfJ8AN7pWriGPXJjeh3x4Ap36B5RwikzpBQP6P4VgeoryGN_rO" alt="Cinema Latte" class="h-20 w-auto object-contain" data-stitch-original-src="6dbf44f0536155ca===../../images/cinema-latte.png">
+          </div>
+          <div class="flex-1 flex flex-col gap-xs">
+            <h2 class="font-headline text-title-lg lowercase" data-design-text-token="title-lg">cinema latte</h2>
+            <span class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">28dh · 16oz</span>
+            <button type="button" data-name="Cinema Latte" data-price="28" class="add-drink-btn self-start mt-xs px-md py-xs rounded-full bg-light-primary text-light-on-primary font-headline text-label-lg uppercase tracking-wider hover:opacity-90">
+              <span data-design-text-token="label-lg">Add</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- 7. Spanish Iced Latte -->
+        <article class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-md flex items-center gap-md sm:col-span-2">
+          <div class="w-20 h-24 rounded bg-halo-vanilla/80 flex items-center justify-center shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC6dwEch-Oh_9LcjS7diXcSQ1b3icOGHmMO25ZiL1ADpiGeWSQr6jjwrQCLacRCEbprNHBoRk8DnEmBcj78yRp36UQRlaJTkjI2PZtZoe98VnV-4pjDv9TOPDLkhfGvF61LzR8w9Oxi93ySMh3EPr4qTr3ZIrG12lQY7BzFfMfTCXE-8zrzIE-DoUEoE3cBBxSTSqxmMrMI4jJg5Hla3W8bDsk0e8-QW4cgXxOXqkwT4sjm1qYkHcDn3Rog" alt="Spanish Iced Latte" class="h-20 w-auto object-contain" data-stitch-original-src="95487efd0879d228===../../images/spanish-iced-latte.png">
+          </div>
+          <div class="flex-1 flex flex-col gap-xs">
+            <h2 class="font-headline text-title-lg lowercase" data-design-text-token="title-lg">spanish iced latte</h2>
+            <span class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">25dh · 16oz · espresso, milk, condensed milk</span>
+            <button type="button" data-name="Spanish Iced Latte" data-price="25" class="add-drink-btn self-start mt-xs px-md py-xs rounded-full bg-light-primary text-light-on-primary font-headline text-label-lg uppercase tracking-wider hover:opacity-90">
+              <span data-design-text-token="label-lg">Add</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Right Column: Cart & Guest Checkout (Pickup / Delivery) -->
+    <aside class="lg:col-span-5 flex flex-col gap-xl">
+      <!-- Cart Summary Card -->
+      <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-lg flex flex-col gap-lg">
+        <header class="flex items-baseline justify-between border-b border-light-outline-variant pb-md">
+          <h2 class="font-headline text-headline-md lowercase" data-design-text-token="headline-md">your bag</h2>
+          <span id="bag-item-count" class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">2 items</span>
+        </header>
+
+        <div id="cart-items-list" class="flex flex-col gap-md">
+          <!-- Item 1 -->
+          <div class="cart-row flex items-center justify-between gap-md" data-price="28">
+            <div class="flex flex-col">
+              <span class="font-headline text-title-lg lowercase" data-design-text-token="title-lg">medina pistachio</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">16oz grande · 28dh</span>
+            </div>
+            <div class="flex items-center gap-sm">
+              <button type="button" class="qty-dec w-8 h-8 rounded-full border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container" aria-label="Decrease quantity">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">remove</span>
+              </button>
+              <span class="qty-val font-label text-label-md tabular-nums w-5 text-center" data-design-text-token="label-md">1</span>
+              <button type="button" class="qty-inc w-8 h-8 rounded-full border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container" aria-label="Increase quantity">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="cart-row flex items-center justify-between gap-md" data-price="28">
+            <div class="flex flex-col">
+              <span class="font-headline text-title-lg lowercase" data-design-text-token="title-lg">ruby latte</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">16oz grande · 28dh</span>
+            </div>
+            <div class="flex items-center gap-sm">
+              <button type="button" class="qty-dec w-8 h-8 rounded-full border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container" aria-label="Decrease quantity">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">remove</span>
+              </button>
+              <span class="qty-val font-label text-label-md tabular-nums w-5 text-center" data-design-text-token="label-md">1</span>
+              <button type="button" class="qty-inc w-8 h-8 rounded-full border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container" aria-label="Increase quantity">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cloud Foam Add-on Option -->
+        <label class="flex items-center justify-between gap-md pt-md border-t border-light-outline-variant cursor-pointer">
+          <div class="flex items-center gap-sm">
+            <input id="cloud-foam-addon" type="checkbox" class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+            <span class="font-body text-body-md" data-design-text-token="body-md">Extra Cloud Foam add-on</span>
+          </div>
+          <span class="font-label text-label-md text-light-on-surface-variant tabular-nums" data-design-text-token="label-md">+6dh</span>
+        </label>
+
+        <footer class="flex items-baseline justify-between border-t border-light-outline-variant pt-md">
+          <span class="font-headline text-title-lg lowercase" data-design-text-token="title-lg">total</span>
+          <span id="order-total" class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">56dh</span>
+        </footer>
+      </section>
+
+      <!-- Guest Checkout Form: PICKUP / DELIVERY -->
+      <section class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-lg flex flex-col gap-lg">
+        <h2 class="font-headline text-headline-md lowercase" data-design-text-token="headline-md">pickup or delivery</h2>
+
+        <!-- Fulfillment Toggle -->
+        <div class="grid grid-cols-2 gap-sm" role="tablist" aria-label="Fulfillment method">
+          <button type="button" id="mode-pickup" role="tab" aria-selected="true" class="py-sm px-md rounded-full bg-light-primary text-light-on-primary font-headline text-label-lg uppercase tracking-wider transition-colors">
+            <span data-design-text-token="label-lg">Pickup</span>
+          </button>
+          <button type="button" id="mode-delivery" role="tab" aria-selected="false" class="py-sm px-md rounded-full border border-light-outline-variant text-light-on-surface font-headline text-label-lg uppercase tracking-wider hover:bg-light-surface-container transition-colors">
+            <span data-design-text-token="label-lg">Delivery</span>
+          </button>
+        </div>
+
+        <form class="flex flex-col gap-md" onsubmit="return false;">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+            <span class="font-label text-label-md uppercase text-light-on-surface" data-design-text-token="label-md">Name</span>
+            <input type="text" placeholder="Your full name" required class="w-full rounded bg-light-surface border border-light-outline-variant px-md py-sm font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </label>
+
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-xs">
+            <span class="font-label text-label-md uppercase text-light-on-surface" data-design-text-token="label-md">Phone number</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-title-lg text-light-outline absolute left-md pointer-events-none" aria-hidden="true">call</span>
+              <input type="tel" placeholder="+212 6XX XXX XXX" inputmode="tel" required class="w-full rounded bg-light-surface border border-light-outline-variant pl-2xl pr-md py-sm font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+            </div>
+          </label>
+
+          <!-- Delivery Address (Shown only when Delivery is selected) -->
+          <label id="delivery-address-field" class="hidden flex flex-col gap-xs">
+            <span class="font-label text-label-md uppercase text-light-on-surface" data-design-text-token="label-md">Delivery address</span>
+            <input type="text" placeholder="Street, building, neighborhood" class="w-full rounded bg-light-surface border border-light-outline-variant px-md py-sm font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+          </label>
+
+          <button type="submit" id="confirm-order-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="mt-sm w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded-full bg-light-primary text-light-on-primary font-headline text-label-lg uppercase tracking-wider hover:opacity-95 transition-opacity">
+            <span id="confirm-order-label" data-design-text-token="label-lg">Confirm · 56dh</span>
+          </button>
+        </form>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      const pickupBtn = document.getElementById('mode-pickup');
+      const deliveryBtn = document.getElementById('mode-delivery');
+      const addrField = document.getElementById('delivery-address-field');
+      const confirmLabel = document.getElementById('confirm-order-label');
+      const totalEl = document.getElementById('order-total');
+      const addonCheck = document.getElementById('cloud-foam-addon');
+      let mode = 'pickup';
+
+      function recalc() {
+        let sum = 0;
+        let count = 0;
+        document.querySelectorAll('.cart-row').forEach((row) => {
+          const p = Number(row.getAttribute('data-price'));
+          const q = Number(row.querySelector('.qty-val').textContent);
+          sum += p * q;
+          count += q;
+        });
+        if (addonCheck.checked && count > 0) sum += 6;
+        totalEl.textContent = sum + 'dh';
+        document.getElementById('bag-item-count').textContent = count + (count === 1 ? ' item' : ' items');
+        confirmLabel.textContent = (mode === 'pickup' ? 'Confirm pickup order · ' : 'Confirm delivery order · ') + sum + 'dh';
+      }
+
+      pickupBtn.addEventListener('click', () => {
+        mode = 'pickup';
+        addrField.classList.add('hidden');
+        pickupBtn.className = 'py-sm px-md rounded-full bg-light-primary text-light-on-primary font-headline text-label-lg uppercase tracking-wider transition-colors';
+        deliveryBtn.className = 'py-sm px-md rounded-full border border-light-outline-variant text-light-on-surface font-headline text-label-lg uppercase tracking-wider hover:bg-light-surface-container transition-colors';
+        recalc();
+      });
+
+      deliveryBtn.addEventListener('click', () => {
+        mode = 'delivery';
+        addrField.classList.remove('hidden');
+        deliveryBtn.className = 'py-sm px-md rounded-full bg-light-primary text-light-on-primary font-headline text-label-lg uppercase tracking-wider transition-colors';
+        pickupBtn.className = 'py-sm px-md rounded-full border border-light-outline-variant text-light-on-surface font-headline text-label-lg uppercase tracking-wider hover:bg-light-surface-container transition-colors';
+        recalc();
+      });
+
+      addonCheck.addEventListener('change', recalc);
+
+      function bindRow(row) {
+        row.querySelector('.qty-inc').addEventListener('click', () => {
+          const v = row.querySelector('.qty-val');
+          v.textContent = String(Number(v.textContent) + 1);
+          recalc();
+        });
+        row.querySelector('.qty-dec').addEventListener('click', () => {
+          const v = row.querySelector('.qty-val');
+          const next = Number(v.textContent) - 1;
+          if (next <= 0) row.remove();
+          else v.textContent = String(next);
+          recalc();
+        });
+      }
+
+      document.querySelectorAll('.cart-row').forEach(bindRow);
+
+      document.querySelectorAll('.add-drink-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const name = btn.getAttribute('data-name');
+          const price = btn.getAttribute('data-price');
+          const list = document.getElementById('cart-items-list');
+          const row = document.createElement('div');
+          row.className = 'cart-row flex items-center justify-between gap-md';
+          row.setAttribute('data-price', price);
+          row.innerHTML = `
+            <div class="flex flex-col">
+              <span class="font-headline text-title-lg lowercase" data-design-text-token="title-lg">${name.toLowerCase()}</span>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">16oz grande · ${price}dh</span>
+            </div>
+            <div class="flex items-center gap-sm">
+              <button type="button" class="qty-dec w-8 h-8 rounded-full border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container" aria-label="Decrease quantity"><span class="material-symbols-outlined text-body-md" aria-hidden="true">remove</span></button>
+              <span class="qty-val font-label text-label-md tabular-nums w-5 text-center" data-design-text-token="label-md">1</span>
+              <button type="button" class="qty-inc w-8 h-8 rounded-full border border-light-outline-variant flex items-center justify-center hover:bg-light-surface-container" aria-label="Increase quantity"><span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span></button>
+            </div>
+          `;
+          list.appendChild(row);
+          bindRow(row);
+          recalc();
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
