@@ -29,17 +29,6 @@ interface RectBox {
   height: number;
 }
 
-interface ScrollState {
-  virtualIndex: number;
-  landingProgress: number;
-  fadeOutProgress: number;
-  isHandoffActive: boolean;
-  isMojitoSettledInMenu: boolean;
-  startRect: RectBox | null;
-  endRect: RectBox | null;
-  viewportWidth: number;
-}
-
 function clamp(val: number, min: number, max: number): number {
   if (!Number.isFinite(val)) return min;
   return Math.max(min, Math.min(max, val));
@@ -64,23 +53,6 @@ function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * clamp(t, 0, 1);
 }
 
-function lerpHex(hexA: string, hexB: string, t: number): string {
-  const safeT = clamp(t, 0, 1);
-  const a = hexA.replace('#', '');
-  const b = hexB.replace('#', '');
-  const rA = parseInt(a.slice(0, 2), 16);
-  const gA = parseInt(a.slice(2, 4), 16);
-  const bA = parseInt(a.slice(4, 6), 16);
-  const rB = parseInt(b.slice(0, 2), 16);
-  const gB = parseInt(b.slice(2, 4), 16);
-  const bB = parseInt(b.slice(4, 6), 16);
-
-  const r = Math.round(lerp(rA, rB, safeT));
-  const g = Math.round(lerp(gA, gB, safeT));
-  const bl = Math.round(lerp(bA, bB, safeT));
-  return `rgb(${r}, ${g}, ${bl})`;
-}
-
 export function HomeView({
   categories,
   drinks,
@@ -95,30 +67,35 @@ export function HomeView({
   const [videoPaused, setVideoPaused] = useState(false);
 
   const heroTrackRef = useRef<HTMLDivElement>(null);
+  const heroStickyRef = useRef<HTMLElement>(null);
   const mojitoHeroAnchorRef = useRef<HTMLDivElement>(null);
   const mojitoMenuSlotRef = useRef<HTMLDivElement>(null);
+  const mojitoHaloRef = useRef<HTMLDivElement>(null);
   const menuSectionRef = useRef<HTMLElement>(null);
   const storyVideoRef = useRef<HTMLVideoElement>(null);
 
-  // Refs for smooth step-snap tweening & continuous scroll damping
+  // Direct DOM refs for 60/120fps GPU-composited scroll updates (zero React re-renders)
+  const bgLayerRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const slideRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const wordRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const compRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const topElemRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const bottomElemRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const topImgRefs = useRef<Array<HTMLImageElement | null>>([]);
+  const bottomImgRefs = useRef<Array<HTMLImageElement | null>>([]);
+  const infoRefs = useRef<Array<HTMLParagraphElement | null>>([]);
+  const sharedCupLayerRef = useRef<HTMLDivElement>(null);
+  const sharedCupImgRef = useRef<HTMLImageElement>(null);
+  const lastSharedDimsRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
+
+  // Refs for smooth desktop wheel stepping & native 1:1 touch tracking
   const activeStepRef = useRef(0);
   const visualIndexRef = useRef(0);
-  const targetIndexRef = useRef(0);
   const tweenRafRef = useRef<number | null>(null);
   const isTweeningRef = useRef(false);
+  const isTouchModeRef = useRef(false);
   const lastWheelTriggerRef = useRef(0);
   const lastWheelDirRef = useRef(0);
-
-  const [scrollState, setScrollState] = useState<ScrollState>({
-    virtualIndex: 0,
-    landingProgress: 0,
-    fadeOutProgress: 0,
-    isHandoffActive: false,
-    isMojitoSettledInMenu: false,
-    startRect: null,
-    endRect: null,
-    viewportWidth: typeof window !== 'undefined' ? window.innerWidth : 1440,
-  });
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -138,10 +115,11 @@ export function HomeView({
 
   const tweenToHeroStep = (step: number) => {
     const track = heroTrackRef.current;
+    const sticky = heroStickyRef.current;
     if (!track) return;
 
-    const vh = window.innerHeight;
-    const stickyDistance = Math.max(1, track.offsetHeight - vh);
+    const stickyHeight = sticky ? sticky.offsetHeight : window.innerHeight;
+    const stickyDistance = Math.max(1, track.offsetHeight - stickyHeight);
     const trackPageTop = track.getBoundingClientRect().top + window.scrollY;
     const targetScrollY = trackPageTop + (step / 3) * stickyDistance;
 
@@ -162,7 +140,7 @@ export function HomeView({
 
     isTweeningRef.current = true;
     activeStepRef.current = step;
-    const duration = 680;
+    const duration = 640;
     const startTime = performance.now();
 
     const tick = (now: number) => {
@@ -188,35 +166,68 @@ export function HomeView({
   useLayoutEffect(() => {
     let rafId = 0;
 
-    const measureAndSync = () => {
+    // Cache static layout geometry; updated only on resize so scroll frames avoid thrashing
+    let cachedTrackHeight = 0;
+    let cachedStickyHeight = 0;
+    let cachedStickyDistance = 1;
+    let cachedVw = window.innerWidth;
+    let cachedVh = window.innerHeight;
+
+    const updateMetrics = () => {
+      const track = heroTrackRef.current;
+      const sticky = heroStickyRef.current;
+      cachedVw = window.innerWidth;
+      cachedVh = window.innerHeight;
+      cachedTrackHeight = track ? track.offsetHeight : cachedVh * 3;
+      cachedStickyHeight = sticky ? sticky.offsetHeight : cachedVh;
+      cachedStickyDistance = Math.max(1, cachedTrackHeight - cachedStickyHeight);
+      isTouchModeRef.current = window.matchMedia('(pointer: coarse)').matches;
+    };
+
+    const applyFrame = () => {
       rafId = 0;
       const track = heroTrackRef.current;
       if (!track) return;
 
-      const vh = window.innerHeight;
-      const vw = window.innerWidth;
       const trackRect = track.getBoundingClientRect();
-      const stickyDistance = Math.max(1, track.offsetHeight - vh);
       const scrolledIntoTrack = -trackRect.top;
-
-      const rawProgress = clamp(scrolledIntoTrack / stickyDistance, 0, 1);
+      const rawProgress = clamp(scrolledIntoTrack / cachedStickyDistance, 0, 1);
       const targetIdx = rawProgress * 3;
-      targetIndexRef.current = targetIdx;
 
       if (!isTweeningRef.current) {
         activeStepRef.current = Math.round(targetIdx);
       }
 
-      // Smoothly damp visualIndex toward targetIdx so even scrollbar drags feel silky
+      // On touch devices, track native scroll 1:1 with zero artificial lag/fighting;
+      // on desktop, apply subtle damping so even abrupt scrollbar jumps feel silky.
       const diff = targetIdx - visualIndexRef.current;
-      if (reducedMotion || Math.abs(diff) < 0.002) {
+      if (reducedMotion || isTouchModeRef.current || Math.abs(diff) < 0.002) {
         visualIndexRef.current = targetIdx;
       } else {
         visualIndexRef.current += diff * 0.28;
-        rafId = window.requestAnimationFrame(measureAndSync);
+        rafId = window.requestAnimationFrame(applyFrame);
       }
 
-      const overscroll = Math.max(0, scrolledIntoTrack - stickyDistance);
+      const vIdx = visualIndexRef.current;
+      const travelX = Math.max(cachedVw * 0.94, 440);
+      const isMobile = cachedVw < 640;
+
+      // 1. Cross-fade static pre-rendered gradient layers (opacity only -> GPU compositor)
+      const lowerIdx = Math.min(HERO_PRODUCTS.length - 1, Math.floor(vIdx));
+      const upperIdx = Math.min(HERO_PRODUCTS.length - 1, lowerIdx + 1);
+      const mixT = vIdx - lowerIdx;
+
+      for (let i = 0; i < HERO_PRODUCTS.length; i++) {
+        const bgEl = bgLayerRefs.current[i];
+        if (!bgEl) continue;
+        let op = 0;
+        if (i === lowerIdx) op = 1;
+        else if (i === upperIdx) op = mixT;
+        bgEl.style.opacity = String(op);
+      }
+
+      // 2. Mojito -> Menu handoff calculations (only computed when scrolling past slide 4)
+      const overscroll = Math.max(0, scrolledIntoTrack - cachedStickyDistance);
       let landingProgress = 0;
       let fadeOutProgress = 0;
       let isHandoffActive = false;
@@ -231,13 +242,11 @@ export function HomeView({
         const aRect = heroAnchor.getBoundingClientRect();
         const mRect = menuSlot.getBoundingClientRect();
 
-        // Keep the Mojito cup pinned in the middle of the screen (where it sits at overscroll = 0)
-        // until the destination slot rises comfortably into the viewport, then glide it home.
         const mCenterY = mRect.top + mRect.height / 2;
-        const glideStartY = vh * 0.92;
-        const glideEndY = vh * 0.48;
+        const glideStartY = cachedVh * 0.92;
+        const glideEndY = cachedVh * 0.48;
 
-        fadeOutProgress = clamp(overscroll / (vh * 0.28), 0, 1);
+        fadeOutProgress = clamp(overscroll / (cachedVh * 0.28), 0, 1);
         landingProgress = clamp(
           (glideStartY - mCenterY) / Math.max(120, glideStartY - glideEndY),
           0,
@@ -263,34 +272,139 @@ export function HomeView({
         }
       }
 
-      setScrollState({
-        virtualIndex: visualIndexRef.current,
-        landingProgress,
-        fadeOutProgress,
-        isHandoffActive,
-        isMojitoSettledInMenu,
-        startRect,
-        endRect,
-        viewportWidth: vw,
-      });
+      // 3. Apply GPU transforms & visibility to each hero product chapter
+      for (let i = 0; i < HERO_PRODUCTS.length; i++) {
+        const product = HERO_PRODUCTS[i];
+        const offset = i - vIdx;
+        const absOffset = Math.abs(offset);
+        const isVisible = absOffset < 1.35;
+
+        const slideEl = slideRefs.current[i];
+        const wordEl = wordRefs.current[i];
+        const compEl = compRefs.current[i];
+        const topEl = topElemRefs.current[i];
+        const bottomEl = bottomElemRefs.current[i];
+        const topImg = topImgRefs.current[i];
+        const bottomImg = bottomImgRefs.current[i];
+        const infoEl = infoRefs.current[i];
+
+        if (slideEl) {
+          slideEl.style.visibility = isVisible ? 'visible' : 'hidden';
+          slideEl.style.pointerEvents = absOffset < 0.4 ? 'auto' : 'none';
+          slideEl.setAttribute('aria-hidden', absOffset > 0.5 ? 'true' : 'false');
+        }
+
+        // Pause offscreen floating keyframe animations to keep GPU light on mobile
+        const animState = isVisible && !reducedMotion ? 'running' : 'paused';
+        if (topImg) topImg.style.animationPlayState = animState;
+        if (bottomImg) bottomImg.style.animationPlayState = animState;
+
+        if (!isVisible) continue;
+
+        const isMojito = i === HERO_PRODUCTS.length - 1;
+        const elemHandoffOpacity = isMojito ? clamp(1 - fadeOutProgress * 1.4, 0, 1) : 1;
+        const infoHandoffOpacity = isMojito ? clamp(1 - fadeOutProgress * 1.6, 0, 1) : 1;
+        const wordHandoffOpacity = isMojito ? clamp(1 - fadeOutProgress * 1.2, 0, 1) : 1;
+
+        const translatePx = offset * travelX;
+        const wordTranslatePx = offset * travelX * 0.45;
+        const productOpacity = clamp(1 - absOffset * 0.85, 0, 1);
+        const wordOpacity = clamp(1 - absOffset * 1.25, 0, 1);
+        const scale = clamp(1 - absOffset * 0.08, 0.88, 1);
+
+        const isTwoWords = product.displayName.includes(' ');
+        const wordY = isTwoWords && isMobile ? '-10%' : '-4%';
+
+        if (wordEl) {
+          wordEl.style.transform = `translate3d(${wordTranslatePx}px, ${wordY}, 0)`;
+          wordEl.style.opacity = String(wordOpacity * wordHandoffOpacity);
+        }
+
+        if (compEl) {
+          compEl.style.transform = `translate3d(${translatePx}px, 0, 0) scale(${scale})`;
+          compEl.style.opacity = String(productOpacity);
+        }
+
+        if (topEl) {
+          topEl.style.transform = `translate3d(${offset * 48}px, ${absOffset * -14}px, 0)`;
+          topEl.style.opacity = String(elemHandoffOpacity);
+        }
+
+        if (bottomEl) {
+          bottomEl.style.transform = `translate3d(${offset * -32}px, ${absOffset * 16}px, 0)`;
+          bottomEl.style.opacity = String(elemHandoffOpacity);
+        }
+
+        if (infoEl && isMojito) {
+          infoEl.style.opacity = String(infoHandoffOpacity);
+        }
+
+        if (isMojito && heroAnchor) {
+          const hideCup = !reducedMotion && (isHandoffActive || isMojitoSettledInMenu);
+          heroAnchor.style.opacity = hideCup ? '0' : '1';
+        }
+      }
+
+      // 4. Update shared-element Mojito handoff layer via transform scale (0 layout churn)
+      const sharedLayer = sharedCupLayerRef.current;
+      const sharedImg = sharedCupImgRef.current;
+      if (sharedLayer && sharedImg) {
+        if (!reducedMotion && isHandoffActive && startRect && endRect) {
+          const eased = easeInOutCubic(landingProgress);
+          const x = lerp(startRect.left, endRect.left, eased);
+          const y = lerp(startRect.top, endRect.top, eased);
+          const scaleX =
+            startRect.width > 0 ? lerp(1, endRect.width / startRect.width, eased) : 1;
+          const scaleY =
+            startRect.height > 0 ? lerp(1, endRect.height / startRect.height, eased) : 1;
+
+          sharedLayer.style.display = 'block';
+          if (
+            lastSharedDimsRef.current.w !== startRect.width ||
+            lastSharedDimsRef.current.h !== startRect.height
+          ) {
+            sharedImg.style.width = `${startRect.width}px`;
+            sharedImg.style.height = `${startRect.height}px`;
+            lastSharedDimsRef.current = { w: startRect.width, h: startRect.height };
+          }
+          sharedImg.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scaleX}, ${scaleY})`;
+        } else {
+          sharedLayer.style.display = 'none';
+        }
+      }
+
+      // 5. Update Mojito menu slot & halo in Section 2
+      if (menuSlot) {
+        menuSlot.style.opacity = isMojitoSettledInMenu || reducedMotion ? '1' : '0';
+      }
+      const haloEl = mojitoHaloRef.current;
+      if (haloEl) {
+        const haloSmooth = reducedMotion ? 1 : smoothstep(0.2, 0.95, landingProgress);
+        const haloScale = reducedMotion ? 1 : lerp(0.82, 1, haloSmooth);
+        haloEl.style.opacity = String(haloSmooth);
+        haloEl.style.transform = `scale(${haloScale})`;
+      }
     };
 
     const scheduleUpdate = () => {
       if (rafId) return;
-      rafId = window.requestAnimationFrame(measureAndSync);
+      rafId = window.requestAnimationFrame(applyFrame);
+    };
+
+    const handleResize = () => {
+      updateMetrics();
+      scheduleUpdate();
     };
 
     const handleWheel = (e: WheelEvent) => {
-      if (reducedMotion) return;
+      if (reducedMotion || isTouchModeRef.current) return;
       const track = heroTrackRef.current;
       if (!track) return;
 
-      const vh = window.innerHeight;
-      const stickyDistance = Math.max(1, track.offsetHeight - vh);
       const scrolledIntoTrack = -track.getBoundingClientRect().top;
 
       // Only handle chapter stepping inside the sticky hero region
-      if (scrolledIntoTrack < -4 || scrolledIntoTrack > stickyDistance + 6) {
+      if (scrolledIntoTrack < -4 || scrolledIntoTrack > cachedStickyDistance + 6) {
         return;
       }
 
@@ -319,57 +433,26 @@ export function HomeView({
       tweenToHeroStep(nextStep);
     };
 
-    let touchStartY = 0;
-    let touchStartScrolled = 0;
-
-    const handleTouchStart = (e: TouchEvent) => {
-      if (e.touches.length !== 1) return;
-      touchStartY = e.touches[0].clientY;
-      const track = heroTrackRef.current;
-      touchStartScrolled = track ? -track.getBoundingClientRect().top : 0;
+    const handleTouchStart = () => {
+      isTouchModeRef.current = true;
+      cancelScrollTween();
     };
 
-    const handleTouchEnd = (e: TouchEvent) => {
-      if (reducedMotion || e.changedTouches.length !== 1) return;
-      const track = heroTrackRef.current;
-      if (!track) return;
+    updateMetrics();
+    applyFrame();
 
-      const vh = window.innerHeight;
-      const stickyDistance = Math.max(1, track.offsetHeight - vh);
-      const scrolledIntoTrack = -track.getBoundingClientRect().top;
-
-      if (touchStartScrolled < -4 || touchStartScrolled > stickyDistance + 6) return;
-      if (scrolledIntoTrack > stickyDistance + 6) return;
-
-      const deltaY = touchStartY - e.changedTouches[0].clientY;
-      if (Math.abs(deltaY) < 16) return;
-
-      const dir = deltaY > 0 ? 1 : -1;
-      const currentStep = activeStepRef.current;
-      if (currentStep === 3 && dir === 1) return;
-      if (currentStep === 0 && dir === -1) return;
-
-      const nextStep = clamp(currentStep + dir, 0, 3);
-      if (nextStep !== currentStep) {
-        tweenToHeroStep(nextStep);
-      }
-    };
-
-    measureAndSync();
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('wheel', handleWheel, { passive: false });
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchend', handleTouchEnd, { passive: true });
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       cancelScrollTween();
       window.removeEventListener('scroll', scheduleUpdate);
-      window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('resize', handleResize);
       window.removeEventListener('wheel', handleWheel);
       window.removeEventListener('touchstart', handleTouchStart);
-      window.removeEventListener('touchend', handleTouchEnd);
     };
   }, [reducedMotion]);
 
@@ -416,62 +499,6 @@ export function HomeView({
   const craftPairRight =
     drinks.find((d) => d.id === 'black-forest') ?? drinks[5] ?? drinks[1] ?? drinks[0];
 
-  const {
-    virtualIndex,
-    landingProgress,
-    fadeOutProgress,
-    isHandoffActive,
-    isMojitoSettledInMenu,
-    startRect,
-    endRect,
-    viewportWidth,
-  } = scrollState;
-
-  // Interpolated multi-layered editorial background colors across the 4 products
-  const lowerIdx = Math.min(HERO_PRODUCTS.length - 1, Math.floor(virtualIndex));
-  const upperIdx = Math.min(HERO_PRODUCTS.length - 1, lowerIdx + 1);
-  const colorMixT = virtualIndex - lowerIdx;
-
-  const baseColor = lerpHex(
-    HERO_PRODUCTS[lowerIdx].bgBase,
-    HERO_PRODUCTS[upperIdx].bgBase,
-    colorMixT
-  );
-  const glowPrimary = lerpHex(
-    HERO_PRODUCTS[lowerIdx].bgGlowPrimary,
-    HERO_PRODUCTS[upperIdx].bgGlowPrimary,
-    colorMixT
-  );
-  const glowSecondary = lerpHex(
-    HERO_PRODUCTS[lowerIdx].bgGlowSecondary,
-    HERO_PRODUCTS[upperIdx].bgGlowSecondary,
-    colorMixT
-  );
-
-  const heroBackgroundImage = [
-    `radial-gradient(58% 54% at 50% 48%, ${glowSecondary} 0%, transparent 74%)`,
-    `radial-gradient(88% 76% at 80% 18%, ${glowPrimary} 0%, transparent 66%)`,
-    `radial-gradient(86% 78% at 18% 84%, ${glowPrimary} 0%, transparent 70%)`,
-  ].join(', ');
-
-  // Horizontal travel distance based on viewport width
-  const travelX = Math.max(viewportWidth * 0.94, 440);
-
-  // Shared-element handoff state for Blue Mojito (4th product)
-  const canRenderSharedCup =
-    !reducedMotion && isHandoffActive && startRect !== null && endRect !== null;
-
-  const easedHandoff = easeInOutCubic(landingProgress);
-  const sharedCupBox: RectBox | null =
-    canRenderSharedCup && startRect && endRect
-      ? {
-          left: lerp(startRect.left, endRect.left, easedHandoff),
-          top: lerp(startRect.top, endRect.top, easedHandoff),
-          width: lerp(startRect.width, endRect.width, easedHandoff),
-          height: lerp(startRect.height, endRect.height, easedHandoff),
-        }
-      : null;
-
   return (
     <div className="min-h-screen flex flex-col bg-light-surface text-light-on-surface overflow-x-clip">
       {/* Smart Scroll-Aware Fixed Navigation Bar */}
@@ -491,55 +518,64 @@ export function HomeView({
       <div
         ref={heroTrackRef}
         id="hero-stage"
-        className="relative w-full h-[340vh]"
+        className="relative w-full h-[280svh] sm:h-[340vh]"
       >
         <section
+          ref={heroStickyRef}
           aria-label="Signature cold drinks showcase"
-          style={{
-            backgroundColor: baseColor,
-            backgroundImage: heroBackgroundImage,
-          }}
-          className="sticky top-0 h-screen w-full text-[#FAF7F2] flex flex-col justify-between overflow-hidden pt-[72px]"
+          style={{ contain: 'layout style paint' }}
+          className="sticky top-0 h-[100svh] w-full text-[#FAF7F2] flex flex-col justify-between overflow-hidden pt-[72px] bg-[#1C3622]"
         >
+          {/* 4 Static Pre-Rendered Backdrop Layers (Cross-faded via GPU Opacity Only) */}
+          {HERO_PRODUCTS.map((product, i) => (
+            <div
+              key={`bg-${product.id}`}
+              ref={(el) => {
+                bgLayerRefs.current[i] = el;
+              }}
+              aria-hidden="true"
+              style={{
+                opacity: i === 0 ? 1 : 0,
+                backgroundColor: product.bgBase,
+                backgroundImage: [
+                  `radial-gradient(58% 54% at 50% 48%, ${product.bgGlowSecondary} 0%, transparent 74%)`,
+                  `radial-gradient(88% 76% at 80% 18%, ${product.bgGlowPrimary} 0%, transparent 66%)`,
+                  `radial-gradient(86% 78% at 18% 84%, ${product.bgGlowPrimary} 0%, transparent 70%)`,
+                ].join(', '),
+                willChange: 'opacity',
+              }}
+              className="absolute inset-0 pointer-events-none"
+            />
+          ))}
+
           {/* Centerpiece Stage: Horizontal Scroll-Driven Product Compositions */}
           <div className="relative flex-1 w-full max-w-[1440px] mx-auto px-5 md:px-12 flex items-center justify-center pb-6 md:pb-10">
             {HERO_PRODUCTS.map((product, index) => {
-              const offset = index - virtualIndex;
-              const absOffset = Math.abs(offset);
-              const isVisible = absOffset < 1.35;
-              const translatePx = offset * travelX;
-              const wordTranslatePx = offset * travelX * 0.45;
-              const productOpacity = clamp(1 - absOffset * 0.85, 0, 1);
-              const wordOpacity = clamp(1 - absOffset * 1.25, 0, 1);
-              const scale = clamp(1 - absOffset * 0.08, 0.88, 1);
-
               const isMojito = index === HERO_PRODUCTS.length - 1;
-              const elemHandoffOpacity = isMojito ? clamp(1 - fadeOutProgress * 1.4, 0, 1) : 1;
-              const infoHandoffOpacity = isMojito ? clamp(1 - fadeOutProgress * 1.6, 0, 1) : 1;
-              const wordHandoffOpacity = isMojito ? clamp(1 - fadeOutProgress * 1.2, 0, 1) : 1;
-              const hideMojitoHeroCup =
-                isMojito && !reducedMotion && (isHandoffActive || isMojitoSettledInMenu);
-
               const isTwoWords = product.displayName.includes(' ');
               const words = product.displayName.split(' ');
 
               return (
                 <div
                   key={product.id}
-                  aria-hidden={absOffset > 0.5}
+                  ref={(el) => {
+                    slideRefs.current[index] = el;
+                  }}
+                  aria-hidden={index !== 0}
                   style={{
-                    visibility: isVisible ? 'visible' : 'hidden',
-                    pointerEvents: absOffset < 0.4 ? 'auto' : 'none',
+                    visibility: index === 0 ? 'visible' : 'hidden',
+                    pointerEvents: index === 0 ? 'auto' : 'none',
                   }}
                   className="absolute inset-0 flex items-center justify-center"
                 >
                   {/* Large Product Name Typography Behind Drink */}
                   <div
+                    ref={(el) => {
+                      wordRefs.current[index] = el;
+                    }}
                     style={{
-                      transform: `translate3d(${wordTranslatePx}px, ${
-                        isTwoWords && viewportWidth < 640 ? '-10%' : '-4%'
-                      }, 0)`,
-                      opacity: wordOpacity * wordHandoffOpacity,
+                      willChange: 'transform, opacity',
+                      backfaceVisibility: 'hidden',
                     }}
                     className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden px-3 sm:px-6"
                   >
@@ -570,66 +606,92 @@ export function HomeView({
 
                   {/* Product Composition: Bigger Cup + Floating Elems + Info Below */}
                   <div
+                    ref={(el) => {
+                      compRefs.current[index] = el;
+                    }}
                     style={{
-                      transform: `translate3d(${translatePx}px, 0, 0) scale(${scale})`,
-                      opacity: productOpacity,
+                      willChange: 'transform, opacity',
+                      backfaceVisibility: 'hidden',
                     }}
                     className="relative z-10 flex flex-col items-center"
                   >
                     <div className="relative flex items-center justify-center">
-                      {/* Top-Right Decorative Elem (Parallax wrapper + Continuous Float image) */}
+                      {/* Soft Zero-Blur Ground Shadow Under Cup */}
                       <div
+                        aria-hidden="true"
                         style={{
-                          transform: `translate3d(${offset * 48}px, ${Math.abs(offset) * -14}px, 0)`,
-                          opacity: elemHandoffOpacity,
+                          background:
+                            'radial-gradient(ellipse at center, rgba(0,0,0,0.46) 0%, rgba(0,0,0,0) 72%)',
+                        }}
+                        className="absolute -bottom-3 w-3/4 h-10 pointer-events-none z-0"
+                      />
+
+                      {/* Top-Right Decorative Elem */}
+                      <div
+                        ref={(el) => {
+                          topElemRefs.current[index] = el;
+                        }}
+                        style={{
+                          willChange: 'transform, opacity',
+                          backfaceVisibility: 'hidden',
                         }}
                         className={`absolute pointer-events-none select-none z-0 ${product.elemTopRight.className}`}
                       >
                         <img
+                          ref={(el) => {
+                            topImgRefs.current[index] = el;
+                          }}
                           src={product.elemTopRight.src}
                           alt={product.elemTopRight.alt}
                           loading="eager"
                           decoding="async"
-                          className="w-full h-auto object-contain drop-shadow-2xl animate-float-a"
+                          className="w-full h-auto object-contain animate-float-a"
                         />
                       </div>
 
-                      {/* Bottom-Left Decorative Elem (Parallax wrapper + Continuous Float image) */}
+                      {/* Bottom-Left Decorative Elem */}
                       <div
+                        ref={(el) => {
+                          bottomElemRefs.current[index] = el;
+                        }}
                         style={{
-                          transform: `translate3d(${offset * -32}px, ${Math.abs(offset) * 16}px, 0)`,
-                          opacity: elemHandoffOpacity,
+                          willChange: 'transform, opacity',
+                          backfaceVisibility: 'hidden',
                         }}
                         className={`absolute pointer-events-none select-none z-20 ${product.elemBottomLeft.className}`}
                       >
                         <img
+                          ref={(el) => {
+                            bottomImgRefs.current[index] = el;
+                          }}
                           src={product.elemBottomLeft.src}
                           alt={product.elemBottomLeft.alt}
                           loading="eager"
                           decoding="async"
-                          className="w-full h-auto object-contain drop-shadow-2xl animate-float-b"
+                          className="w-full h-auto object-contain animate-float-b"
                         />
                       </div>
 
                       {/* Main Product Image (Dominant Centerpiece) */}
                       <div
                         ref={isMojito ? mojitoHeroAnchorRef : undefined}
-                        style={{ opacity: hideMojitoHeroCup ? 0 : 1 }}
-                        className="relative z-10 h-[56vh] min-h-[360px] max-h-[540px] sm:h-[64vh] sm:max-h-[640px] lg:h-[72vh] lg:max-h-[760px] aspect-[3/4] flex items-center justify-center"
+                        className="relative z-10 h-[54svh] min-h-[340px] max-h-[540px] sm:h-[64vh] sm:max-h-[640px] lg:h-[72vh] lg:max-h-[760px] aspect-[3/4] flex items-center justify-center"
                       >
                         <img
                           src={product.image}
                           alt={product.alt}
                           loading="eager"
                           decoding="async"
-                          className="w-full h-full object-contain drop-shadow-[0_28px_56px_rgba(0,0,0,0.45)] select-none"
+                          className="w-full h-full object-contain select-none"
                         />
                       </div>
                     </div>
 
                     {/* Product Information Directly Below Main Product Image */}
                     <p
-                      style={{ opacity: infoHandoffOpacity }}
+                      ref={(el) => {
+                        infoRefs.current[index] = el;
+                      }}
                       className="mt-2 sm:mt-3 px-4 text-center font-label text-[11px] sm:text-[12px] leading-[18px] tracking-[0.6px] uppercase text-[#FAF7F2]/95 tabular-nums max-w-xs sm:max-w-md"
                     >
                       {product.info}
@@ -643,27 +705,27 @@ export function HomeView({
       </div>
 
       {/* SHARED-ELEMENT HANDOFF LAYER FOR FINAL BLUE MOJITO */}
-      {canRenderSharedCup && sharedCupBox && (
-        <div
-          aria-hidden="true"
-          className="fixed inset-0 pointer-events-none z-30"
-        >
-          <img
-            src={HERO_PRODUCTS[3].image}
-            alt=""
-            style={{
-              position: 'fixed',
-              left: 0,
-              top: 0,
-              width: `${sharedCupBox.width}px`,
-              height: `${sharedCupBox.height}px`,
-              transform: `translate3d(${sharedCupBox.left}px, ${sharedCupBox.top}px, 0)`,
-              transformOrigin: 'top left',
-            }}
-            className="object-contain drop-shadow-2xl will-change-transform"
-          />
-        </div>
-      )}
+      <div
+        ref={sharedCupLayerRef}
+        aria-hidden="true"
+        style={{ display: 'none' }}
+        className="fixed inset-0 pointer-events-none z-30"
+      >
+        <img
+          ref={sharedCupImgRef}
+          src={HERO_PRODUCTS[3].image}
+          alt=""
+          style={{
+            position: 'fixed',
+            left: 0,
+            top: 0,
+            transformOrigin: 'top left',
+            willChange: 'transform',
+            backfaceVisibility: 'hidden',
+          }}
+          className="object-contain"
+        />
+      </div>
 
       {/* SECTION 2: THE 7 MENU CATEGORIES SHOWCASE */}
       <main>
@@ -687,16 +749,6 @@ export function HomeView({
               {categories.slice(0, 4).map((cat) => {
                 const isMojitoCategory = cat.slug === 'the-mojitos' || cat.id === 'the-mojitos';
                 const catCount = drinks.filter((d) => d.categoryId === cat.id).length;
-                const haloOpacity = isMojitoCategory
-                  ? reducedMotion
-                    ? 1
-                    : smoothstep(0.2, 0.95, landingProgress)
-                  : 1;
-                const haloScale = isMojitoCategory
-                  ? reducedMotion
-                    ? 1
-                    : lerp(0.82, 1, smoothstep(0.2, 0.95, landingProgress))
-                  : 1;
 
                 return (
                   <button
@@ -707,17 +759,15 @@ export function HomeView({
                   >
                     <div className="relative w-32 h-40 sm:w-44 sm:h-52 flex items-center justify-center">
                       <div
-                        style={{
-                          opacity: haloOpacity,
-                          transform: `scale(${haloScale})`,
-                        }}
-                        className={`w-28 h-28 sm:w-40 sm:h-40 rounded-full ${cat.haloClass} transition-transform duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105`}
+                        ref={isMojitoCategory ? mojitoHaloRef : undefined}
+                        className={`w-28 h-28 sm:w-40 sm:h-40 rounded-full ${cat.haloClass} ${
+                          isMojitoCategory
+                            ? ''
+                            : 'transition-transform duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105'
+                        }`}
                       />
                       <div
                         ref={isMojitoCategory ? mojitoMenuSlotRef : undefined}
-                        style={{
-                          opacity: isMojitoCategory ? (isMojitoSettledInMenu ? 1 : 0) : 1,
-                        }}
                         className="absolute inset-0 m-auto h-36 sm:h-48 aspect-[3/4] flex items-center justify-center"
                       >
                         <DrinkImage
@@ -835,6 +885,7 @@ export function HomeView({
                   loop
                   muted={videoMuted}
                   playsInline
+                  preload="metadata"
                   className="w-full h-full object-cover"
                 />
 
